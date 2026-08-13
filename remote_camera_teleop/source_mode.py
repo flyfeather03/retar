@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 
-CAMERA_MODES = ("any", "rgb", "rgbd")
+CAMERA_MODES = ("any", "rgb", "rgbd", "hybrid")
 
 
 def payload_matches_camera(payload: dict[str, Any], required_camera: str) -> bool:
@@ -21,8 +21,19 @@ def payload_matches_camera(payload: dict[str, Any], required_camera: str) -> boo
             and input_info.get("landmarks") == "mediapipe_world"
         )
 
+    if required_camera == "rgbd":
+        return (
+            input_info.get("control_mode") == "rgbd_only"
+            and input_info.get("source") in {"realsense_rgbd", "remote_realsense_rgbd"}
+            and input_info.get("landmarks") == "realsense_depth"
+        )
+
+    wrist = payload.get("wrist") or {}
     return (
-        input_info.get("control_mode") == "rgbd_only"
+        input_info.get("control_mode") == "hybrid_wrist_rgbd_hand_rgb"
         and input_info.get("source") in {"realsense_rgbd", "remote_realsense_rgbd"}
-        and input_info.get("landmarks") == "realsense_depth"
+        and input_info.get("landmarks") == "mediapipe_world"
+        and input_info.get("wrist") == "realsense_depth"
+        and wrist.get("target_source") == "realsense_depth"
+        and wrist.get("target_pos") is not None
     )

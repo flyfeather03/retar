@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
         description="Unified RGB/RGB-D teleoperation launcher for zwhand and SO-ARM101.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("--camera", choices=("rgb", "rgbd"), required=True)
+    parser.add_argument("--camera", choices=("rgb", "rgbd", "hybrid"), required=True)
     parser.add_argument("--control", choices=("hand", "hand-arm"), required=True)
     parser.add_argument(
         "--stage",
@@ -70,19 +70,22 @@ def parse_args() -> argparse.Namespace:
 
     if args.control == "hand-arm" and args.hand != "right":
         parser.error("SO-ARM101 + zwhand currently supports --hand right only")
-    if args.stage == "client" and args.camera != "rgbd":
-        parser.error("--stage client is only valid with --camera rgbd")
+    if args.camera == "hybrid" and args.control != "hand-arm":
+        parser.error("--camera hybrid requires --control hand-arm")
+    if args.stage == "client" and args.camera not in {"rgbd", "hybrid"}:
+        parser.error("--stage client is only valid with --camera rgbd or hybrid")
     if args.stage == "client" and args.rgbd_source != "remote":
         parser.error("--stage client requires --rgbd-source remote")
     if args.camera == "rgb" and args.rgbd_source != "remote":
-        parser.error("--rgbd-source only applies to --camera rgbd")
+        parser.error("--rgbd-source only applies to --camera rgbd or hybrid")
     if args.port is not None and not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     return args
 
 
 def resolved_values(args: argparse.Namespace) -> tuple[int, str]:
-    port = args.port if args.port is not None else (8080 if args.camera == "rgb" else 8081)
+    default_ports = {"rgb": 8080, "rgbd": 8081, "hybrid": 8082}
+    port = args.port if args.port is not None else default_ports[args.camera]
     session = args.session or f"{args.camera}_{args.control.replace('-', '_')}"
     return port, session
 
@@ -97,8 +100,14 @@ def gateway_command(args: argparse.Namespace, port: int) -> list[str]:
         "--port",
         str(port),
         "--input-source",
-        "realsense" if args.camera == "rgbd" and args.rgbd_source == "server" else "browser",
-        "--rgb-only" if args.camera == "rgb" else "--rgbd-only",
+        "realsense" if args.camera != "rgb" and args.rgbd_source == "server" else "browser",
+        (
+            "--rgb-only"
+            if args.camera == "rgb"
+            else "--rgbd-only"
+            if args.camera == "rgbd"
+            else "--hybrid-wrist-rgbd-hand-rgb"
+        ),
         "--config-path",
         str(config),
         "--urdf-dir",
@@ -122,9 +131,9 @@ def gateway_command(args: argparse.Namespace, port: int) -> list[str]:
     ]
     if args.no_preview:
         command.append("--no-preview")
-    if args.serial and args.camera == "rgbd" and args.rgbd_source == "server":
+    if args.serial and args.camera != "rgb" and args.rgbd_source == "server":
         command.extend(("--realsense-serial", args.serial))
-    if args.camera == "rgbd" and args.rgbd_source == "server":
+    if args.camera != "rgb" and args.rgbd_source == "server":
         command.extend(
             (
                 "--realsense-width",
@@ -214,7 +223,7 @@ def print_connection_help(args: argparse.Namespace, port: int, session: str) -> 
                     "bash",
                     "scripts/run_teleop.sh",
                     "--camera",
-                    "rgbd",
+                    args.camera,
                     "--control",
                     args.control,
                     "--stage",

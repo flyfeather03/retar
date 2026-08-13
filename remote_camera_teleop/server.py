@@ -183,6 +183,7 @@ class FrameProcessor:
     selfie: bool
     rgb_only: bool = False
     rgbd_only: bool = False
+    hybrid_wrist_rgbd_hand_rgb: bool = False
     draw_preview: bool = True
     depth_sample_radius: int = 3
     min_depth_landmarks: int = 15
@@ -264,6 +265,7 @@ class FrameProcessor:
         landmark_source = "mediapipe_world"
         depth_info = None if self.rgb_only else self._build_depth_frame_info(depth_m)
         landmarks_camera_m = None
+        wrist_camera_m = None
 
         if (
             not self.rgb_only
@@ -271,11 +273,18 @@ class FrameProcessor:
             and depth_m is not None
             and intrinsics is not None
         ):
-            rgbd_result = self._build_rgbd_joint_pos(keypoint_2d, depth_m, intrinsics)
-            if rgbd_result is not None:
-                joint_pos, wrist_rot, landmarks_camera_m, landmark_depth_info = rgbd_result
-                depth_info = {**(depth_info or {}), **landmark_depth_info}
-                landmark_source = "realsense_depth"
+            if self.hybrid_wrist_rgbd_hand_rgb:
+                wrist_camera_m, wrist_depth_info = self._build_rgbd_wrist(
+                    keypoint_2d, depth_m, intrinsics
+                )
+                depth_info = {**(depth_info or {}), **wrist_depth_info}
+            else:
+                rgbd_result = self._build_rgbd_joint_pos(keypoint_2d, depth_m, intrinsics)
+                if rgbd_result is not None:
+                    joint_pos, wrist_rot, landmarks_camera_m, landmark_depth_info = rgbd_result
+                    wrist_camera_m = landmarks_camera_m[0]
+                    depth_info = {**(depth_info or {}), **landmark_depth_info}
+                    landmark_source = "realsense_depth"
 
         preview = frame_bgr.copy() if self.draw_preview else None
         if preview is not None and keypoint_2d is not None:
@@ -309,9 +318,18 @@ class FrameProcessor:
                 "control_mode": (
                     "rgb_only"
                     if self.rgb_only
+                    else "hybrid_wrist_rgbd_hand_rgb"
+                    if self.hybrid_wrist_rgbd_hand_rgb
                     else "rgbd_only"
                     if self.rgbd_only
                     else "rgb_or_rgbd"
+                ),
+                "wrist": (
+                    "realsense_depth"
+                    if self.hybrid_wrist_rgbd_hand_rgb and wrist_camera_m is not None
+                    else "depth_unavailable"
+                    if self.hybrid_wrist_rgbd_hand_rgb
+                    else landmark_source
                 ),
             },
             "retargeting": {
@@ -328,13 +346,13 @@ class FrameProcessor:
         payload["landmarks_mano"] = joint_pos
         payload["landmarks_camera_m"] = landmarks_camera_m
         payload["wrist_rotation"] = wrist_rot
-        wrist_camera_m = landmarks_camera_m[0] if landmarks_camera_m is not None else None
         payload["wrist"] = self._build_wrist_payload(
             keypoint_2d,
             joint_pos,
             width,
             height,
             wrist_camera_m=wrist_camera_m,
+            rgbd_wrist_target=self.hybrid_wrist_rgbd_hand_rgb,
         )
 
         if self.retargeting is None:
@@ -365,6 +383,37 @@ class FrameProcessor:
             "frame_median_m": round(float(np.median(depth_m[valid])), 4) if valid_count else None,
             "visualization_range_m": [self.min_depth_m, self.max_depth_m],
         }
+
+    def _build_rgbd_wrist(
+        self,
+        keypoint_2d: Any,
+        depth_m: np.ndarray,
+        intrinsics: PinholeIntrinsics,
+    ) -> tuple[np.ndarray | None, dict[str, Any]]:
+        """Back-project only the wrist while keeping hand landmarks RGB-based."""
+        points_px = self.detector.parse_keypoint_2d(
+            keypoint_2d,
+            (intrinsics.height, intrinsics.width),
+        )
+        wrist_u, wrist_v = points_px[0]
+        wrist_depth_m = self._sample_depth_m(depth_m, float(wrist_u), float(wrist_v))
+        info: dict[str, Any] = {
+            "wrist_valid": wrist_depth_m is not None,
+            "wrist_sample_radius_px": self.depth_sample_radius,
+        }
+        if wrist_depth_m is None:
+            return None, info
+
+        wrist_camera_m = np.array(
+            [
+                (wrist_u - intrinsics.ppx) / intrinsics.fx * wrist_depth_m,
+                (wrist_v - intrinsics.ppy) / intrinsics.fy * wrist_depth_m,
+                wrist_depth_m,
+            ],
+            dtype=np.float32,
+        )
+        info["wrist_depth_m"] = round(wrist_depth_m, 4)
+        return wrist_camera_m, info
 
 
     def _build_rgbd_joint_pos(
@@ -437,6 +486,7 @@ class FrameProcessor:
         height: int,
         *,
         wrist_camera_m: np.ndarray | None = None,
+        rgbd_wrist_target: bool = False,
     ) -> dict[str, Any]:
         wrist = keypoint_2d.landmark[0]
         middle_mcp = keypoint_2d.landmark[9]
@@ -464,14 +514,31 @@ class FrameProcessor:
         target_pos[1] = np.clip(target_pos[1], -0.18, 0.18)
         target_pos[2] = np.clip(target_pos[2], 0.12, 0.38)
 
-        payload = {
+        payload: dict[str, Any] = {
             "image_norm": [x_norm, y_norm],
             "image_px": wrist_px,
             "palm_px": palm_px,
             "palm_3d": palm_3d,
-            "target_pos": target_pos,
-            "target_source": "rgb_image_heuristic",
         }
+        if rgbd_wrist_target:
+            if wrist_camera_m is None:
+                payload["target_pos"] = None
+                payload["target_source"] = "depth_unavailable"
+                return payload
+
+            # RealSense optical frame is +x right, +y down, +z forward.
+            target_pos = np.array(
+                [wrist_camera_m[2], -wrist_camera_m[0], 0.24 - wrist_camera_m[1]],
+                dtype=np.float32,
+            )
+            target_pos[0] = np.clip(target_pos[0], 0.18, 0.40)
+            target_pos[1] = np.clip(target_pos[1], -0.18, 0.18)
+            target_pos[2] = np.clip(target_pos[2], 0.12, 0.38)
+            payload["target_pos"] = target_pos
+            payload["target_source"] = "realsense_depth"
+        else:
+            payload["target_pos"] = target_pos
+            payload["target_source"] = "rgb_image_heuristic"
         if wrist_camera_m is not None:
             payload["camera_xyz_m"] = wrist_camera_m
         return payload
@@ -821,6 +888,8 @@ async def health(request: web.Request) -> web.Response:
             "control_mode": (
                 "rgb_only"
                 if request.app["rgb_only"]
+                else "hybrid_wrist_rgbd_hand_rgb"
+                if request.app["hybrid_wrist_rgbd_hand_rgb"]
                 else "rgbd_only"
                 if request.app["rgbd_only"]
                 else "rgb_or_rgbd"
@@ -839,12 +908,12 @@ async def camera_ws(request: web.Request) -> web.WebSocketResponse:
     ws = web.WebSocketResponse(max_msg_size=8 * 1024 * 1024)
     await ws.prepare(request)
 
-    if request.app["rgbd_only"]:
+    if request.app["rgbd_only"] or request.app["hybrid_wrist_rgbd_hand_rgb"]:
         await ws.send_json(
             {
                 "ok": False,
-                "status": "rgbd_only",
-                "error": "Browser RGB upload is disabled by --rgbd-only.",
+                "status": "rgbd_input_required",
+                "error": "Browser RGB upload is disabled because this mode requires RGB-D input.",
             }
         )
         await ws.close(code=1008, message=b"rgbd only")
@@ -1062,6 +1131,7 @@ def create_app(args: argparse.Namespace) -> web.Application:
             selfie=args.selfie,
             rgb_only=args.rgb_only,
             rgbd_only=args.rgbd_only,
+            hybrid_wrist_rgbd_hand_rgb=args.hybrid_wrist_rgbd_hand_rgb,
             draw_preview=not args.no_preview,
             depth_sample_radius=args.depth_sample_radius,
             min_depth_landmarks=args.min_depth_landmarks,
@@ -1083,6 +1153,7 @@ def create_app(args: argparse.Namespace) -> web.Application:
     app["input_source"] = args.input_source
     app["rgb_only"] = args.rgb_only
     app["rgbd_only"] = args.rgbd_only
+    app["hybrid_wrist_rgbd_hand_rgb"] = args.hybrid_wrist_rgbd_hand_rgb
     if args.input_source == "realsense":
         processor = processor_factory()
         app["processor"] = processor
@@ -1130,6 +1201,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Accept RGB-D producers only and mark output for strict RGB-D consumers.",
     )
+    parser.add_argument(
+        "--hybrid-wrist-rgbd-hand-rgb",
+        action="store_true",
+        help="Use RGB-D only for the wrist target and MediaPipe RGB landmarks for hand retargeting.",
+    )
     parser.add_argument("--realsense-serial", default=None)
     parser.add_argument("--realsense-width", type=int, default=640)
     parser.add_argument("--realsense-height", type=int, default=480)
@@ -1156,8 +1232,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-preview", action="store_true")
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args()
-    if args.rgb_only and args.rgbd_only:
-        parser.error("--rgb-only and --rgbd-only are mutually exclusive")
+    mode_flags = (args.rgb_only, args.rgbd_only, args.hybrid_wrist_rgbd_hand_rgb)
+    if sum(mode_flags) > 1:
+        parser.error(
+            "--rgb-only, --rgbd-only, and --hybrid-wrist-rgbd-hand-rgb are mutually exclusive"
+        )
     if args.rgb_only and args.input_source != "browser":
         parser.error("--rgb-only requires --input-source browser")
     if not 0.0 <= args.finger_curl_closed_ratio < args.finger_curl_open_ratio <= 1.0:
