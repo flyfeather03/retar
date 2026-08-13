@@ -1,0 +1,43 @@
+retargeting:
+  type: vector
+  urdf_path: zwhand_b06_right/urdf/zwhand_b06_right.urdf
+
+  # The physical hand has six actuated joints. All remaining joints are
+  # direct mimic joints so dex-retargeting can optimize the active DOFs only.
+  ignore_mimic_joint: false
+
+  target_joint_names:
+    - Thumb_Joint0
+    - Thumb_Joint11
+    - Index_Finger_Joint21
+    - Middle_Finger_Joint31
+    - Ring_Finger_Joint41
+    - Pinky_Finger_Joint51
+
+  # Split thumb opposition and flexion into separate vectors. Thumb_Link11's
+  # position depends on Thumb_Joint0, while the following segment is driven by
+  # Thumb_Joint11 and its mimic joints.
+  target_origin_link_names:
+    - base_link
+    - Thumb_Link11
+    - base_link
+    - base_link
+    - base_link
+    - base_link
+  target_task_link_names:
+    - Thumb_Link11
+    - Thumb_Link13
+    - Index_Finger_Link23
+    - Middle_Finger_Link33
+    - Ring_Finger_Link43
+    - Pinky_Finger_Link53
+
+  # MediaPipe world-landmark vectors: wrist->thumb MCP, thumb MCP->thumb tip,
+  # then wrist->tip for index, middle, ring, and pinky.
+  target_link_human_indices:
+    - [0, 2, 0, 0, 0, 0]
+    - [2, 4, 8, 12, 16, 20]
+
+  scaling_factor: 1.0
+  low_pass_alpha: 0.25
+

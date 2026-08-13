@@ -1,0 +1,1025 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="zwhand_b06_right">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.000993248226369153 -0.0028825002212747 0.0517147394196505"
+        rpy="0 0 0" />
+      <mass
+        value="0.0760252824938965" />
+      <inertia
+        ixx="6.28835074594744E-05"
+        ixy="-4.59999087127745E-08"
+        ixz="-1.5824141431382E-07"
+        iyy="3.23480829725297E-05"
+        iyz="-3.61326045820795E-06"
+        izz="3.29879207178848E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Thumb_Link0">
+    <inertial>
+      <origin
+        xyz="-0.0159400611026248 0.00525080622686983 0.000591970033348885"
+        rpy="0 0 0" />
+      <mass
+        value="0.000867824435730859" />
+      <inertia
+        ixx="2.05733860320898E-08"
+        ixy="4.02314694249123E-08"
+        ixz="2.13012301278022E-09"
+        iyy="1.15472803574533E-07"
+        iyz="-6.71794523372167E-10"
+        izz="1.30921305817794E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link0.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link0.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Thumb_Joint0"
+    type="revolute">
+    <origin
+      xyz="0.011656 0.022508 0.029"
+      rpy="0 0 -1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="Thumb_Link0" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.588"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Thumb_Link11">
+    <inertial>
+      <origin
+        xyz="-0.0185830588834646 0.0191673297182154 -0.00387016227601853"
+        rpy="0 0 0" />
+      <mass
+        value="0.00400672062938657" />
+      <inertia
+        ixx="4.52505421273242E-07"
+        ixy="3.16824619332617E-07"
+        ixz="1.27745938884128E-09"
+        iyy="4.89215944395961E-07"
+        iyz="2.88903322970335E-09"
+        izz="8.73111579223881E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link11.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link11.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Thumb_Joint11"
+    type="revolute">
+    <origin
+      xyz="-0.0296668151531399 0.00596140099490718 0.00110090822792482"
+      rpy="1.5707963267949 0 -0.329213754991055" />
+    <parent
+      link="Thumb_Link0" />
+    <child
+      link="Thumb_Link11" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0.4468"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Thumb_Link12">
+    <inertial>
+      <origin
+        xyz="-0.00839212454474521 0.00799656524685447 -0.00827640983747348"
+        rpy="0 0 0" />
+      <mass
+        value="0.00380247538437179" />
+      <inertia
+        ixx="1.92498074161728E-07"
+        ixy="4.98628670448907E-08"
+        ixz="-3.7163017399151E-08"
+        iyy="2.40544797637966E-07"
+        iyz="1.54265791861786E-08"
+        izz="2.93006498438876E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link12.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link12.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Thumb_Joint12"
+    type="revolute">
+    <origin
+      xyz="-0.0303758455123758 0.0306950002283144 0.00116942473852283"
+      rpy="0 0.329213754991055 0" />
+    <parent
+      link="Thumb_Link11" />
+    <child
+      link="Thumb_Link12" />
+    <axis
+      xyz="0.323299107242002 0 -0.94629682830311" />
+    <limit
+      lower="0"
+      upper="0.695"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Thumb_Joint11"
+      multiplier="1.556"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Thumb_Link13">
+    <inertial>
+      <origin
+        xyz="-0.00856335842741404 0.00712221580925296 -0.00287846846615534"
+        rpy="0 0 0" />
+      <mass
+        value="0.00399316377397955" />
+      <inertia
+        ixx="1.19704508114011E-07"
+        ixy="2.62825836408233E-08"
+        ixz="2.78058292415523E-11"
+        iyy="1.90948865614028E-07"
+        iyz="-3.75858123114828E-11"
+        izz="1.598538807751E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link13.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Thumb_Link13.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Thumb_Joint13"
+    type="revolute">
+    <origin
+      xyz="-0.017183680848157 0.0132470361699581 -0.0081884055775925"
+      rpy="0 -0.329214094475847 0" />
+    <parent
+      link="Thumb_Link12" />
+    <child
+      link="Thumb_Link13" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="0.795"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Thumb_Joint11"
+      multiplier="1.778508"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Index_Finger_Link21">
+    <inertial>
+      <origin
+        xyz="-0.000638594621270991 0.0159065908069832 0.00319942595369526"
+        rpy="0 0 0" />
+      <mass
+        value="0.00393308476498929" />
+      <inertia
+        ixx="3.9196941480117E-07"
+        ixy="-6.5088493123849E-09"
+        ixz="2.24077346888383E-11"
+        iyy="1.33320654465048E-07"
+        iyz="-1.53458578328406E-09"
+        izz="4.31214153644006E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link21.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link21.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Index_Finger_Joint21"
+    type="revolute">
+    <origin
+      xyz="0.0016558 0.033258 0.099"
+      rpy="1.5708 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Index_Finger_Link21" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Index_Finger_Link22">
+    <inertial>
+      <origin
+        xyz="0.000308742354815452 0.0126407483571015 -0.00285078317926095"
+        rpy="0 0 0" />
+      <mass
+        value="0.00256734824690893" />
+      <inertia
+        ixx="2.13427994992227E-07"
+        ixy="4.99889859229934E-09"
+        ixz="9.77033883683326E-10"
+        iyy="6.83456081124753E-08"
+        iyz="-2.54559967123074E-09"
+        izz="2.31278700758649E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link22.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link22.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Index_Finger_Joint22"
+    type="revolute">
+    <origin
+      xyz="-0.000356426949313569 0.0319017492172083 0.000380577780044672"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Index_Finger_Link21" />
+    <child
+      link="Index_Finger_Link22" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Index_Finger_Joint21"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Index_Finger_Link23">
+    <inertial>
+      <origin
+        xyz="-0.000122954630726299 0.0111562263811258 -0.00283863043148379"
+        rpy="0 0 0" />
+      <mass
+        value="0.00217497910350071" />
+      <inertia
+        ixx="8.8407138700928E-08"
+        ixy="-9.27799819044782E-09"
+        ixz="5.53879305036094E-10"
+        iyy="3.89553466107247E-08"
+        iyz="-2.95435502511468E-09"
+        izz="7.88691963771055E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link23.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Index_Finger_Link23.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Index_Finger_Joint23"
+    type="revolute">
+    <origin
+      xyz="0.000584979441751596 0.026418137141549 0"
+      rpy="0 0 0.0135617685984629" />
+    <parent
+      link="Index_Finger_Link22" />
+    <child
+      link="Index_Finger_Link23" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Index_Finger_Joint21"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Middle_Finger_Link31">
+    <inertial>
+      <origin
+        xyz="-0.000710152585562788 0.015903552417448 0.00319942944696547"
+        rpy="0 0 0" />
+      <mass
+        value="0.00393308200328211" />
+      <inertia
+        ixx="3.92022434005476E-07"
+        ixy="-5.34499587571043E-09"
+        ixz="2.93447678587671E-11"
+        iyy="1.33267220647599E-07"
+        iyz="-1.53459302651056E-09"
+        izz="4.31213881871163E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link31.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link31.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Middle_Finger_Joint31"
+    type="revolute">
+    <origin
+      xyz="0.0016558 0.013258 0.104"
+      rpy="1.5708 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Middle_Finger_Link31" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Middle_Finger_Link32">
+    <inertial>
+      <origin
+        xyz="-9.47146983152486E-08 0.0167996555176479 -0.00285238437006023"
+        rpy="0 0 0" />
+      <mass
+        value="0.00345158666280356" />
+      <inertia
+        ixx="4.10284166351454E-07"
+        ixy="8.0309019464247E-09"
+        ixz="6.93561936310604E-10"
+        iyy="9.1670269280987E-08"
+        iyz="-4.39513947110863E-09"
+        izz="4.3276895649185E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link32.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link32.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Middle_Finger_Joint32"
+    type="revolute">
+    <origin
+      xyz="-0.000499950768599735 0.0318998227662179 0.000380577780044668"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Middle_Finger_Link31" />
+    <child
+      link="Middle_Finger_Link32" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Middle_Finger_Joint31"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Middle_Finger_Link33">
+    <inertial>
+      <origin
+        xyz="0.000224057897469611 0.0111546526980968 0.00384365259109759"
+        rpy="0 0 0" />
+      <mass
+        value="0.00217497833915" />
+      <inertia
+        ixx="8.85712128529553E-08"
+        ixy="8.82831700710488E-09"
+        ixz="5.80557022223967E-10"
+        iyy="3.8791235963143E-08"
+        iyz="2.94912917390566E-09"
+        izz="7.88691140425594E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link33.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Middle_Finger_Link33.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Middle_Finger_Joint33"
+    type="revolute">
+    <origin
+      xyz="0.000870957353800279 0.0344136864858521 0.00100557774041067"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Middle_Finger_Link32" />
+    <child
+      link="Middle_Finger_Link33" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Middle_Finger_Joint31"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Ring_Finger_Link41">
+    <inertial>
+      <origin
+        xyz="-0.000710153513454661 0.0159035567022319 0.00319942709566613"
+        rpy="0 0 0" />
+      <mass
+        value="0.00393308372765479" />
+      <inertia
+        ixx="3.92022662033064E-07"
+        ixy="-5.34491582173579E-09"
+        ixz="2.93054533679364E-11"
+        iyy="1.33267299988431E-07"
+        iyz="-1.53449574514656E-09"
+        izz="4.31214099055432E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link41.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link41.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Ring_Finger_Joint41"
+    type="revolute">
+    <origin
+      xyz="0.0016558 -0.006742 0.099"
+      rpy="1.5708 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Ring_Finger_Link41" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Ring_Finger_Link42">
+    <inertial>
+      <origin
+        xyz="-9.51348713452982E-08 0.0167996543218582 -0.00285238418659204"
+        rpy="0 0 0" />
+      <mass
+        value="0.0034515863922191" />
+      <inertia
+        ixx="4.10284122977744E-07"
+        ixy="8.03091150170438E-09"
+        ixz="6.93561584377297E-10"
+        iyy="9.1670263113464E-08"
+        iyz="-4.39513899812899E-09"
+        izz="4.32768907307857E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link42.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link42.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Ring_Finger_Joint42"
+    type="revolute">
+    <origin
+      xyz="-0.000499950768599735 0.0318998227662179 0.000380577780044675"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Ring_Finger_Link41" />
+    <child
+      link="Ring_Finger_Link42" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Ring_Finger_Joint41"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Ring_Finger_Link43">
+    <inertial>
+      <origin
+        xyz="0.000224056794333042 0.0111546483885978 0.0038436551419618"
+        rpy="0 0 0" />
+      <mass
+        value="0.00217497928545454" />
+      <inertia
+        ixx="8.85712986915409E-08"
+        ixy="8.82831029154667E-09"
+        ixz="5.80558731803542E-10"
+        iyy="3.8791241326969E-08"
+        iyz="2.9491491640397E-09"
+        izz="7.88691959603319E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link43.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Ring_Finger_Link43.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Ring_Finger_Joint43"
+    type="revolute">
+    <origin
+      xyz="0.000870957353800279 0.0344136864858521 0.00100557774041068"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Ring_Finger_Link42" />
+    <child
+      link="Ring_Finger_Link43" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Ring_Finger_Joint41"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Pinky_Finger_Link51">
+    <inertial>
+      <origin
+        xyz="-0.000638594284990808 0.0159065854362822 0.0031994292601366"
+        rpy="0 0 0" />
+      <mass
+        value="0.00393308226998707" />
+      <inertia
+        ixx="3.91969109414994E-07"
+        ixy="-6.50892215395232E-09"
+        ixz="2.24441499605791E-11"
+        iyy="1.33320549850325E-07"
+        iyz="-1.53471319773876E-09"
+        izz="4.31213883592345E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link51.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link51.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Pinky_Finger_Joint51"
+    type="revolute">
+    <origin
+      xyz="0.00165580656130029 -0.0267420477641381 0.0949999999999973"
+      rpy="1.5707963267949 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Pinky_Finger_Link51" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Pinky_Finger_Link52">
+    <inertial>
+      <origin
+        xyz="0.000308696719118585 0.0126405684008958 -0.002981364348393"
+        rpy="0 0 0" />
+      <mass
+        value="0.00256734641673804" />
+      <inertia
+        ixx="2.13427961029358E-07"
+        ixy="4.99887936502318E-09"
+        ixz="9.77028252279693E-10"
+        iyy="6.83455527476311E-08"
+        iyz="-2.5455885732244E-09"
+        izz="2.31278634482386E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link52.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link52.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Pinky_Finger_Joint52"
+    type="revolute">
+    <origin
+      xyz="-0.000356475382782741 0.0319019266706807 0.000249999999993006"
+      rpy="3.14159265358979 0 3.14159265358979" />
+    <parent
+      link="Pinky_Finger_Link51" />
+    <child
+      link="Pinky_Finger_Link52" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Pinky_Finger_Joint51"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+  <link
+    name="Pinky_Finger_Link53">
+    <inertial>
+      <origin
+        xyz="-0.000122954635362745 0.0111562263657459 -0.00283863044133407"
+        rpy="0 0 0" />
+      <mass
+        value="0.0021749791075506" />
+      <inertia
+        ixx="8.8407138944592E-08"
+        ixy="-9.27799832820435E-09"
+        ixz="5.53879274747086E-10"
+        iyy="3.89553466995463E-08"
+        iyz="-2.95435507788287E-09"
+        izz="7.88691966865036E-08" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link53.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zwhand_b06_right/meshes/Pinky_Finger_Link53.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Pinky_Finger_Joint53"
+    type="revolute">
+    <origin
+      xyz="0.000584931008282424 0.0264179596880766 -0.000130029351812298"
+      rpy="0 0 0.0135617685984629" />
+    <parent
+      link="Pinky_Finger_Link52" />
+    <child
+      link="Pinky_Finger_Link53" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="1.57"
+      effort="3.14"
+      velocity="3.14" />
+    <mimic
+      joint="Pinky_Finger_Joint51"
+      multiplier="1"
+      offset="0"
+    />
+  </joint>
+</robot>

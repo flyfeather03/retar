@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Virtual environments and local secrets
+.venv/
+venv/
+.env
+.env.*
+
+# Editors and operating system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+.fuse_hidden*
+
+# Runtime and generated assets
+logs/
+generated/
+*.log
+
+# Extracted robot sources are tracked; source archives are not
+*.tar.xz

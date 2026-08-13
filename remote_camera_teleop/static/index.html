@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remote Camera Teleop</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --panel: #ffffff;
+        --ink: #172033;
+        --muted: #667085;
+        --line: #d8dee9;
+        --accent: #0f766e;
+        --warn: #b45309;
+        --bad: #b42318;
+        --good: #027a48;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(320px, 1.4fr) minmax(280px, 0.8fr);
+        gap: 16px;
+        max-width: 1540px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .surface {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 12px 34px rgba(23, 32, 51, 0.08);
+      }
+      .viewer {
+        overflow: hidden;
+      }
+      .toolbar,
+      .status,
+      .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .toolbar {
+        justify-content: space-between;
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .controls {
+        padding: 12px;
+        border-top: 1px solid var(--line);
+      }
+      button,
+      select,
+      input {
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+      }
+      button {
+        padding: 0 12px;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      select {
+        max-width: 260px;
+        padding: 0 8px;
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      input[type="number"] {
+        width: 78px;
+        padding: 0 8px;
+      }
+      .video-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--line);
+      }
+      .video-pane {
+        position: relative;
+        min-height: 260px;
+        background: #0e1525;
+      }
+      .video-pane span {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 12px;
+      }
+      video,
+      .preview {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 260px;
+        object-fit: contain;
+      }
+      video.mirrored {
+        transform: scaleX(-1);
+      }
+      .preview {
+        background: #101828;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .panel {
+        padding: 14px;
+      }
+      h1,
+      h2 {
+        margin: 0;
+        letter-spacing: 0;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      h2 {
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #eef2f6;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .pill.good {
+        background: #ecfdf3;
+        color: var(--good);
+      }
+      .pill.warn {
+        background: #fffaeb;
+        color: var(--warn);
+      }
+      .pill.bad {
+        background: #fef3f2;
+        color: var(--bad);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 8px 10px;
+        margin: 0;
+        font-size: 13px;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        max-height: 280px;
+        overflow: auto;
+        margin: 0;
+        padding: 12px;
+        border-radius: 6px;
+        background: #111827;
+        color: #d1d5db;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      canvas {
+        display: none;
+      }
+      @media (max-width: 880px) {
+        main,
+        .video-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="surface viewer">
+        <div class="toolbar">
+          <h1>Remote Camera Teleop</h1>
+          <div class="status">
+            <span id="socketStatus" class="pill warn">disconnected</span>
+            <span id="handStatus" class="pill">waiting</span>
+          </div>
+        </div>
+        <div class="video-grid">
+          <div class="video-pane">
+            <span>local camera</span>
+            <video id="video" autoplay playsinline muted></video>
+          </div>
+          <div class="video-pane">
+            <span>remote RGB + landmarks</span>
+            <img id="preview" class="preview" alt="" />
+          </div>
+          <div class="video-pane">
+            <span>aligned depth</span>
+            <img id="depthPreview" class="preview" alt="" />
+          </div>
+        </div>
+        <div class="controls">
+          <select id="cameraSelect" aria-label="camera"></select>
+          <button id="startBtn" class="primary">Start</button>
+          <button id="stopBtn" disabled>Stop</button>
+          <label>FPS <input id="fpsInput" type="number" min="1" max="60" value="20" /></label>
+          <label>Width <input id="widthInput" type="number" min="160" max="1280" value="640" /></label>
+          <label><input id="mirrorPreview" type="checkbox" checked /> mirror preview</label>
+        </div>
+      </section>
+
+      <aside>
+        <section class="surface panel">
+          <h2>Stream</h2>
+          <dl>
+            <dt>session</dt>
+            <dd id="sessionName">-</dd>
+            <dt>source</dt>
+            <dd id="sourceName">-</dd>
+            <dt>landmarks</dt>
+            <dd id="landmarkSource">-</dd>
+            <dt>depth pixels</dt>
+            <dd id="depthPixels">-</dd>
+            <dt>hand depth points</dt>
+            <dd id="depthLandmarks">-</dd>
+            <dt>median depth</dt>
+            <dd id="depthMedian">-</dd>
+            <dt>sent frames</dt>
+            <dd id="sentFrames">0</dd>
+            <dt>server frame</dt>
+            <dd id="serverFrame">0</dd>
+            <dt>processing</dt>
+            <dd id="latency">-</dd>
+            <dt>qpos size</dt>
+            <dd id="qposSize">-</dd>
+            <dt>config</dt>
+            <dd id="configPath">-</dd>
+          </dl>
+        </section>
+        <section class="surface panel">
+          <h2>Latest qpos</h2>
+          <pre id="qposPreview">Waiting for hand detection...</pre>
+        </section>
+      </aside>
+    </main>
+    <canvas id="canvas"></canvas>
+
+    <script>
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      const cameraSelect = document.getElementById("cameraSelect");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const fpsInput = document.getElementById("fpsInput");
+      const widthInput = document.getElementById("widthInput");
+      const mirrorPreview = document.getElementById("mirrorPreview");
+      const socketStatus = document.getElementById("socketStatus");
+      const handStatus = document.getElementById("handStatus");
+      const sessionName = document.getElementById("sessionName");
+      const preview = document.getElementById("preview");
+      const depthPreview = document.getElementById("depthPreview");
+      const sourceName = document.getElementById("sourceName");
+      const landmarkSource = document.getElementById("landmarkSource");
+      const depthPixels = document.getElementById("depthPixels");
+      const depthLandmarks = document.getElementById("depthLandmarks");
+      const depthMedian = document.getElementById("depthMedian");
+      const sentFramesEl = document.getElementById("sentFrames");
+      const serverFrame = document.getElementById("serverFrame");
+      const latency = document.getElementById("latency");
+      const qposSize = document.getElementById("qposSize");
+      const configPath = document.getElementById("configPath");
+      const qposPreview = document.getElementById("qposPreview");
+
+      let stream = null;
+      let socket = null;
+      let timer = null;
+      let sentFrames = 0;
+      const requestedSession = new URLSearchParams(location.search).get("session");
+      const generatedSession = crypto.randomUUID().replaceAll("-", "");
+      const sessionId = /^[A-Za-z0-9_-]{1,64}$/.test(requestedSession || "")
+        ? requestedSession
+        : (sessionStorage.getItem("teleopSession") || generatedSession);
+      sessionStorage.setItem("teleopSession", sessionId);
+      const sessionQuery = `session=${encodeURIComponent(sessionId)}`;
+      const previewUrl = `/mjpeg?${sessionQuery}`;
+      const depthPreviewUrl = `/mjpeg/depth?${sessionQuery}`;
+      let configuredInputSource = "browser";
+      sessionName.textContent = sessionId;
+      preview.src = previewUrl;
+      depthPreview.src = depthPreviewUrl;
+
+      function setPill(el, text, cls) {
+        el.textContent = text;
+        el.className = `pill ${cls || ""}`;
+      }
+
+      async function refreshCameras() {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = devices.filter((device) => device.kind === "videoinput");
+        cameraSelect.innerHTML = "";
+        cameras.forEach((camera, index) => {
+          const option = document.createElement("option");
+          option.value = camera.deviceId;
+          option.textContent = camera.label || `Camera ${index + 1}`;
+          cameraSelect.appendChild(option);
+        });
+      }
+
+      function applyMessage(msg) {
+        if (!msg.ok) {
+          setPill(handStatus, "server error", "bad");
+          qposPreview.textContent = msg.error || "Unknown server error";
+          sourceName.textContent = msg.input?.source || "-";
+          landmarkSource.textContent = msg.input?.landmarks || "-";
+          const depthInfo = msg.input?.depth;
+          depthPixels.textContent = depthInfo?.frame_valid_ratio != null
+            ? `${(depthInfo.frame_valid_ratio * 100).toFixed(1)}%`
+            : "-";
+          depthLandmarks.textContent = depthInfo?.valid_landmarks != null
+            ? `${depthInfo.valid_landmarks}/21`
+            : "-";
+          const medianDepth = depthInfo?.median_depth_m ?? depthInfo?.frame_median_m;
+          depthMedian.textContent = medianDepth != null ? `${Number(medianDepth).toFixed(3)} m` : "-";
+          return;
+        }
+        if (msg.status === "retargeted") {
+          setPill(handStatus, "retargeted", "good");
+        } else if (msg.hand_detected) {
+          setPill(handStatus, "hand detected", "good");
+        } else if (["connected", "initializing", "waiting_for_camera"].includes(msg.status)) {
+          setPill(handStatus, msg.status.replaceAll("_", " "), "warn");
+        } else {
+          setPill(handStatus, "no hand", "warn");
+        }
+        sourceName.textContent = msg.input?.source || "-";
+        const remoteRgbdActive = msg.input?.source === "remote_realsense_rgbd";
+        if (remoteRgbdActive) {
+          if (!depthPreview.hasAttribute("src")) {
+            depthPreview.src = `${depthPreviewUrl}&v=${Date.now()}`;
+          }
+          setPill(socketStatus, "RGB-D connected", "good");
+          startBtn.disabled = true;
+          cameraSelect.disabled = true;
+          fpsInput.disabled = true;
+          widthInput.disabled = true;
+        } else if (!stream && configuredInputSource === "browser") {
+          depthPreview.removeAttribute("src");
+          setPill(socketStatus, "disconnected", "warn");
+          startBtn.disabled = false;
+          cameraSelect.disabled = false;
+          fpsInput.disabled = false;
+          widthInput.disabled = false;
+        }
+        landmarkSource.textContent = msg.input?.landmarks || "-";
+        const depthInfo = msg.input?.depth;
+        depthPixels.textContent = depthInfo?.frame_valid_ratio != null
+          ? `${(depthInfo.frame_valid_ratio * 100).toFixed(1)}%`
+          : "-";
+        depthLandmarks.textContent = depthInfo?.valid_landmarks != null
+          ? `${depthInfo.valid_landmarks}/21`
+          : "-";
+        const medianDepth = depthInfo?.median_depth_m ?? depthInfo?.frame_median_m;
+        depthMedian.textContent = medianDepth != null ? `${Number(medianDepth).toFixed(3)} m` : "-";
+        serverFrame.textContent = msg.frame_id || 0;
+        const processMs = msg.decode_and_process_ms ?? msg.process_ms;
+        latency.textContent = processMs ? `${processMs} ms` : "-";
+        qposSize.textContent = msg.qpos ? msg.qpos.length : "-";
+        configPath.textContent = msg.retargeting?.config_path || "-";
+        if (msg.qpos_by_name) {
+          qposPreview.textContent = JSON.stringify(msg.qpos_by_name, null, 2);
+        } else if (msg.status !== "pong") {
+          qposPreview.textContent = "Waiting for hand detection...";
+        }
+      }
+
+      async function pollLatest() {
+        if (socket && socket.readyState === WebSocket.OPEN) return;
+        try {
+          const response = await fetch(`/latest?${sessionQuery}`, { cache: "no-store" });
+          if (!response.ok) return;
+          applyMessage(await response.json());
+        } catch (_) {
+          // The websocket path handles browser-camera errors while it is active.
+        }
+      }
+
+
+      function connectSocket() {
+        preview.src = `${previewUrl}&v=${Date.now()}`;
+        depthPreview.removeAttribute("src");
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        socket = new WebSocket(`${proto}://${location.host}/ws/camera?${sessionQuery}`);
+        socket.binaryType = "arraybuffer";
+        socket.onopen = () => setPill(socketStatus, "connected", "good");
+        socket.onclose = () => {
+          setPill(socketStatus, "disconnected", "warn");
+          if (configuredInputSource === "browser") preview.removeAttribute("src");
+          if (configuredInputSource === "browser") depthPreview.removeAttribute("src");
+        };
+        socket.onerror = () => setPill(socketStatus, "socket error", "bad");
+        socket.onmessage = (event) => {
+          applyMessage(JSON.parse(event.data));
+        };
+
+      }
+
+      async function initializeMode() {
+        try {
+          const response = await fetch("/health", { cache: "no-store" });
+          if (!response.ok) return;
+          const health = await response.json();
+          configuredInputSource = health.configured_input_source || "browser";
+          if (configuredInputSource === "realsense") {
+            sessionName.textContent = "shared-realsense";
+            preview.src = "/mjpeg";
+            depthPreview.src = "/mjpeg/depth";
+            setPill(socketStatus, "server camera", "good");
+            startBtn.disabled = true;
+            stopBtn.disabled = true;
+            cameraSelect.disabled = true;
+            fpsInput.disabled = true;
+            widthInput.disabled = true;
+            mirrorPreview.disabled = true;
+          }
+        } catch (_) {
+          setPill(socketStatus, "server offline", "bad");
+        }
+      }
+
+
+      async function start() {
+        const selectedCameraName = cameraSelect.selectedOptions[0]?.textContent || "";
+        if (/realsense.*depth|depth camera|infrared/i.test(selectedCameraName)) {
+          throw new Error(
+            "The browser exposes this RealSense stream as grayscale video only. " +
+            "Stop the browser camera and run realsense_client.py for RGB-D input."
+          );
+        }
+        const width = Number(widthInput.value) || 640;
+        const constraints = {
+          video: {
+            width: { ideal: width },
+            height: { ideal: Math.round((width * 3) / 4) },
+            deviceId: cameraSelect.value ? { exact: cameraSelect.value } : undefined,
+          },
+          audio: false,
+        };
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = stream;
+        video.classList.toggle("mirrored", mirrorPreview.checked);
+        connectSocket();
+
+        const fps = Math.max(1, Math.min(60, Number(fpsInput.value) || 20));
+        timer = window.setInterval(sendFrame, 1000 / fps);
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        await refreshCameras();
+      }
+
+      function stop() {
+        if (timer) window.clearInterval(timer);
+        timer = null;
+        if (socket) socket.close();
+        if (configuredInputSource === "browser") preview.removeAttribute("src");
+          if (configuredInputSource === "browser") depthPreview.removeAttribute("src");
+        socket = null;
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+
+      function sendFrame() {
+        if (!socket || socket.readyState !== WebSocket.OPEN || !video.videoWidth) return;
+        if (socket.bufferedAmount > 2_000_000) return;
+
+        const targetWidth = Number(widthInput.value) || 640;
+        const scale = targetWidth / video.videoWidth;
+        canvas.width = targetWidth;
+        canvas.height = Math.round(video.videoHeight * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob || !socket || socket.readyState !== WebSocket.OPEN) return;
+            socket.send(blob);
+            sentFrames += 1;
+            sentFramesEl.textContent = String(sentFrames);
+          },
+          "image/jpeg",
+          0.72,
+        );
+      }
+
+      mirrorPreview.addEventListener("change", () => {
+        video.classList.toggle("mirrored", mirrorPreview.checked);
+      });
+      startBtn.addEventListener("click", () => start().catch((err) => {
+        setPill(socketStatus, "camera error", "bad");
+        qposPreview.textContent = err.message;
+      }));
+      stopBtn.addEventListener("click", stop);
+      window.setInterval(pollLatest, 300);
+      initializeMode();
+      pollLatest();
+      refreshCameras().catch(() => {});
+    </script>
+  </body>
+</html>
+
